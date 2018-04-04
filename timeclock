@@ -3,6 +3,8 @@
 # A script providing an interface to the timeclock
 
 from datetime import datetime
+import readline
+from hledger_completer import HledgerCompleter
 
 class Timeclock:
     IN = 'i'
@@ -10,12 +12,18 @@ class Timeclock:
 
     def __init__(self, logfile):
         self.logfile = logfile
+        self.account = None
+        self.description = None
+        self.loggedIn = False
 
     def log_in(self, account, description=""):
         self.log(self.IN, account, description)
+        self.loggedIn = True
 
     def log_out(self):
-        self.log(self.OUT, "")
+        if self.loggedIn:
+            self.log(self.OUT, "")
+            self.loggedIn = False
 
     def log(self, activity, account=None, description=None):
         message = [activity, datetime.now().strftime("%Y/%m/%d %H:%M")]
@@ -24,18 +32,31 @@ class Timeclock:
         with open(self.logfile, 'a') as logfile:
             logfile.write(' '.join(message) + '\n')
 
+    def console(self):
+        try:
+            while True:
+                if self.account:
+                    self.account = input("Log in to account [{}]: ".format(self.account)) or self.account
+                    self.description = input("Work description [{}]: ".format(self.description)) or self.description
+                else:
+                    self.account = input("Log in to account: ")
+                    self.description = input("Work description: ")
+                tc.log_in(self.account, self.description)
+                input("[Enter to log out]")
+                tc.log_out()
+        except KeyboardInterrupt:
+            tc.log_out()
+
+
 if __name__ == "__main__":
-    tc = Timeclock("worklog.timeclock")
-    logged_in = False
-    try:
-        while True:
-            account = input("Log in to account: ")
-            description = input("Work description: ")
-            tc.log_in(account, description)
-            logged_in = True
-            input("[Enter to log out]")
-            tc.log_out()
-            logged_in = False
-    except KeyboardInterrupt:
-        if logged_in:
-            tc.log_out()
+    worklog = "worklog.timeclock"
+    completer = HledgerCompleter(worklog)
+    readline.set_completer(completer.complete)
+    readline.parse_and_bind('set editing-mode vi')
+    readline.parse_and_bind('tab: complete')
+    readline.set_completer_delims('\t\n`~!@#$%^&*()=+[{]}\\|;\'",<>/?')
+    tc = Timeclock(worklog)
+    tc.console()
+
+
+
