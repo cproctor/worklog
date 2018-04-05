@@ -5,6 +5,7 @@
 from datetime import datetime
 import readline
 from hledger_completer import HledgerCompleter
+import subprocess
 
 class Timeclock:
     IN = 'i'
@@ -36,8 +37,12 @@ class Timeclock:
         try:
             while True:
                 if self.account:
-                    self.account = input("Log in to account [{}]: ".format(self.account)) or self.account
-                    self.description = input("Work description [{}]: ".format(self.description)) or self.description
+                    newAccount = input("Log in to account [{}]: ".format(self.account)).strip()
+                    if newAccount:
+                        self.account = newAccount
+                        self.description = input("Work description: ")
+                    else:
+                        self.description = input("Work description [{}]: ".format(self.description)) or self.description
                 else:
                     self.account = input("Log in to account: ")
                     self.description = input("Work description: ")
@@ -57,6 +62,8 @@ if __name__ == "__main__":
     readline.set_completer_delims('\t\n`~!@#$%^&*()=+[{]}\\|;\'",<>/?')
     tc = Timeclock(worklog)
     tc.console()
+    print("\n")
+    subprocess.run(['hledger', 'bal', '-f', worklog, '--daily', '--begin', 'lastweek', '--average'])
 
 
 
