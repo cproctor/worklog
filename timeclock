@@ -63,7 +63,7 @@ if __name__ == "__main__":
     tc = Timeclock(worklog)
     tc.console()
     print("\n")
-    subprocess.run(['hledger', 'bal', '-f', worklog, '--daily', '--begin', 'lastweek', '--average'])
+    subprocess.run(['hledger', 'bal', '-f', worklog, '--daily', '--begin', 'lastweek', '--average', '--row-total'])
 
 
 
