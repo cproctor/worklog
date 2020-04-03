@@ -14,11 +14,14 @@ class HledgerCompleter():
 
     def load_options(self):
         "Queries hledger for the names of accounts"
-        subprocess.run(['hledger', 'bal', '-f', self.logfile, '-o', self.tempCSV])
-        with open(self.tempCSV) as csvfile:
-            self.options = [account for account, balance in csv.reader(csvfile) 
-                    if ':' in account] # Excludes top-level accounts
-        os.remove(self.tempCSV)
+        try:
+            subprocess.run(['hledger', 'bal', '-f', self.logfile, '-o', self.tempCSV])
+            with open(self.tempCSV) as csvfile:
+                self.options = [account for account, balance in csv.reader(csvfile) 
+                        if ':' in account] # Excludes top-level accounts
+            os.remove(self.tempCSV)
+        except FileNotFoundError:
+            self.options = []
         
 
     def complete(self, text, state):
