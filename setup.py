@@ -5,7 +5,7 @@ with open("README.md", "r") as fh:
 
 setuptools.setup(
     name="worklog-cli",
-    version="0.0.2",
+    version="0.0.3",
     author="Chris Proctor",
     author_email="pypi.org@accounts.chrisproctor.net",
     description="Worklog time-tracking utility",
