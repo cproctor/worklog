@@ -1,12 +1,4 @@
-#!/usr/local/bin/python3
-
-# A script providing an interface to the timeclock
-
 from datetime import datetime
-import readline
-from hledger_completer import HledgerCompleter
-import subprocess
-from arrow import Arrow
 
 class Timeclock:
     IN = 'i'
@@ -53,26 +45,9 @@ class Timeclock:
                 else:
                     self.account = input("Log in to account: ")
                     self.description = input("Work description: ")
-                tc.log_in(self.account, self.description)
+                self.log_in(self.account, self.description)
                 input("[Enter to log out]")
-                tc.log_out()
+                self.log_out()
         except KeyboardInterrupt:
-            tc.log_out()
-
-
-def report():
-    subprocess.run(['hledger', 'bal', '-f', worklog, '--daily', '--begin', 
-            Arrow.now().shift(weeks=-1).format('MM/DD'), '--average', '--row-total'])
-
-if __name__ == "__main__":
-    worklog = "worklog.timeclock"
-    completer = HledgerCompleter(worklog)
-    readline.set_completer(completer.complete)
-    readline.parse_and_bind('set editing-mode vi')
-    readline.parse_and_bind('tab: complete')
-    readline.set_completer_delims('\t\n`~!@#$%^&*()=+[{]}\\|;\'",<>/?')
-    tc = Timeclock(worklog)
-    tc.on_log_out(report)
-    tc.console()
-    print("\n")
+            self.log_out()
 
