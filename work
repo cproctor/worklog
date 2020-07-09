@@ -4,10 +4,10 @@ from argparse import ArgumentParser
 from configparser import ConfigParser
 from pathlib import Path
 import readline
-from hledger_completer import HledgerCompleter
+from worklog.hledger_completer import HledgerCompleter
 import subprocess
 from arrow import Arrow
-from timeclock import Timeclock
+from worklog.timeclock import Timeclock
 from shutil import copyfile
 
 parser = ArgumentParser()
