@@ -28,7 +28,7 @@ config_defaults = {
 
 def report(logfile):
     subprocess.run(['hledger', 'bal', '-f', logfile, '--daily', '--begin', 
-            Arrow.now().shift(weeks=-1).format('MM/DD'), '--average', '--row-total'])
+            Arrow.now().shift(weeks=-1).format('YYYY-MM-DD'), '--average', '--row-total'])
 
 configpath = Path(opts.config)
 if configpath.exists():
