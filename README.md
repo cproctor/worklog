@@ -62,7 +62,7 @@ shows daily balances for the past week, but this can be adjusted:
     `work report -b 2026-01-01 -e 2026-02-01`.
   - `--daily`, `--weekly`, `--monthly`, or `--yearly` change how balances are
     grouped, e.g. `work report --monthly`.
-- `work --edit` opens the current worklog for editing. Sometimes I find I need to
+- `work edit` (or `work e`) opens the current worklog for editing. Sometimes I find I need to
 edit the worklog to add a work session or change times (for example, if I forgot
 to log out before going to bed). 
 - `work --archive` archives the current worklog at the given filename and starts a

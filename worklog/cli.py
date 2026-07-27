@@ -24,11 +24,12 @@ def report(logfile, account=None, begin=None, end=None, interval="daily"):
 def build_parser():
     parser = ArgumentParser(prog="work")
     parser.add_argument("-c", "--config", help="config file", default=None)
-    parser.add_argument("-e", "--edit", help="open work log for editing", action="store_true")
     parser.add_argument("-a", "--archive", help="save current worklog file at filename")
     parser.add_argument("-v", "--verbose", help="verbose mode", action="store_true")
 
     subparsers = parser.add_subparsers(dest="command")
+    subparsers.add_parser("edit", aliases=["e"], help="open the worklog for editing")
+
     report_parser = subparsers.add_parser(
         "report", aliases=["r"], help="show a work report (uses hledger)")
     report_parser.add_argument(
@@ -87,11 +88,11 @@ def main():
         copyfile(config['WORKLOG']['logfile'], opts.archive)
         if opts.verbose:
             print("Archived {} as {}".format(config['WORKLOG']['logfile'], opts.archive))
-    if opts.edit:
+    if opts.command in ("edit", "e"):
         subprocess.run("{} {}".format(config['WORKLOG']['editor'], config['WORKLOG']['logfile']), shell=True)
     if opts.command in ("report", "r"):
         report(logpath, account=opts.account, begin=opts.begin, end=opts.end, interval=opts.interval)
-    if not (opts.archive or opts.edit or opts.command):
+    if not (opts.archive or opts.command):
         completer = HledgerCompleter(config['WORKLOG']['logfile'])
         completer.install()
         tc = Timeclock(config['WORKLOG']['logfile'])
