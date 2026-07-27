@@ -65,8 +65,9 @@ shows daily balances for the past week, but this can be adjusted:
 - `work edit` (or `work e`) opens the current worklog for editing. Sometimes I find I need to
 edit the worklog to add a work session or change times (for example, if I forgot
 to log out before going to bed). 
-- `work --archive` archives the current worklog at the given filename and starts a
-new worklog. If you plan to log your work over time, I suggest you keep your log
+- `work archive FILENAME` (or `work a FILENAME`) archives the current worklog at
+the given filename and starts a new worklog. If you plan to log your work over
+time, I suggest you keep your log
 files in version control. 
 
 ## Configuration

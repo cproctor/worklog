@@ -1,4 +1,4 @@
-from argparse import ArgumentParser
+from argparse import ArgumentParser, SUPPRESS
 from configparser import ConfigParser
 from pathlib import Path
 import readline
@@ -21,17 +21,29 @@ def report(logfile, account=None, begin=None, end=None, interval="daily"):
     subprocess.run(cmd)
 
 
+def add_config_option(parser, default=SUPPRESS):
+    "Adds --config to a (sub)parser without disturbing the top-level default"
+    parser.add_argument("-c", "--config", help="config file", default=default)
+
+
 def build_parser():
     parser = ArgumentParser(prog="work")
-    parser.add_argument("-c", "--config", help="config file", default=None)
-    parser.add_argument("-a", "--archive", help="save current worklog file at filename")
+    add_config_option(parser, default=None)
     parser.add_argument("-v", "--verbose", help="verbose mode", action="store_true")
 
     subparsers = parser.add_subparsers(dest="command")
-    subparsers.add_parser("edit", aliases=["e"], help="open the worklog for editing")
+
+    edit_parser = subparsers.add_parser("edit", aliases=["e"], help="open the worklog for editing")
+    add_config_option(edit_parser)
+
+    archive_parser = subparsers.add_parser(
+        "archive", aliases=["a"], help="archive the current worklog and start a new one")
+    add_config_option(archive_parser)
+    archive_parser.add_argument("filename", help="path to save the archived worklog at")
 
     report_parser = subparsers.add_parser(
         "report", aliases=["r"], help="show a work report (uses hledger)")
+    add_config_option(report_parser)
     report_parser.add_argument(
         "account", nargs="?", help="restrict report to this account")
     report_parser.add_argument(
@@ -84,15 +96,15 @@ def main():
         logpath.parent.mkdir(parents=True, exist_ok=True)
         logpath.touch()
 
-    if opts.archive:
-        copyfile(config['WORKLOG']['logfile'], opts.archive)
+    if opts.command in ("archive", "a"):
+        copyfile(config['WORKLOG']['logfile'], opts.filename)
         if opts.verbose:
-            print("Archived {} as {}".format(config['WORKLOG']['logfile'], opts.archive))
+            print("Archived {} as {}".format(config['WORKLOG']['logfile'], opts.filename))
     if opts.command in ("edit", "e"):
         subprocess.run("{} {}".format(config['WORKLOG']['editor'], config['WORKLOG']['logfile']), shell=True)
     if opts.command in ("report", "r"):
         report(logpath, account=opts.account, begin=opts.begin, end=opts.end, interval=opts.interval)
-    if not (opts.archive or opts.command):
+    if not opts.command:
         completer = HledgerCompleter(config['WORKLOG']['logfile'])
         completer.install()
         tc = Timeclock(config['WORKLOG']['logfile'])
