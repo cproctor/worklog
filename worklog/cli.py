@@ -10,12 +10,21 @@ from worklog.timeclock import Timeclock
 from shutil import copyfile
 
 
-def report(logfile, account=None, begin=None, end=None, interval="daily"):
+def report(logfile, account=None, begin=None, end=None, interval="daily", tree=False,
+           historical=False, empty=False, depth=None):
     cmd = ['hledger', 'bal', '-f', str(logfile), '--' + interval]
     cmd += ['--begin', begin or Arrow.now().shift(weeks=-1).format('YYYY-MM-DD')]
     if end:
         cmd += ['--end', end]
     cmd += ['--average', '--row-total']
+    if tree:
+        cmd.append('--tree')
+    if historical:
+        cmd.append('--historical')
+    if empty:
+        cmd.append('--empty')
+    if depth is not None:
+        cmd += ['--depth', str(depth)]
     if account:
         cmd.append(account)
     subprocess.run(cmd)
@@ -50,6 +59,16 @@ def build_parser():
         "-b", "--begin", help="report begin date (hledger date syntax); default 1 week ago")
     report_parser.add_argument(
         "-e", "--end", help="report end date (hledger date syntax)")
+    report_parser.add_argument(
+        "-t", "--tree", help="show accounts as a tree (passed to hledger)", action="store_true")
+    report_parser.add_argument(
+        "-H", "--historical", help="include prior transactions when accumulating balances (passed to hledger)",
+        action="store_true")
+    report_parser.add_argument(
+        "-E", "--empty", help="show accounts with zero balance (passed to hledger)", action="store_true")
+    report_parser.add_argument(
+        "-d", "--depth", help="limit report to this many levels of accounts (passed to hledger as --depth; "
+        "note hledger itself has no short flag for this, so -d is local to work)", type=int)
     interval = report_parser.add_mutually_exclusive_group()
     interval.add_argument("--daily", dest="interval", action="store_const", const="daily")
     interval.add_argument("--weekly", dest="interval", action="store_const", const="weekly")
@@ -103,7 +122,8 @@ def main():
     if opts.command in ("edit", "e"):
         subprocess.run("{} {}".format(config['WORKLOG']['editor'], config['WORKLOG']['logfile']), shell=True)
     if opts.command in ("report", "r"):
-        report(logpath, account=opts.account, begin=opts.begin, end=opts.end, interval=opts.interval)
+        report(logpath, account=opts.account, begin=opts.begin, end=opts.end, interval=opts.interval,
+               tree=opts.tree, historical=opts.historical, empty=opts.empty, depth=opts.depth)
     if not opts.command:
         completer = HledgerCompleter(config['WORKLOG']['logfile'])
         completer.install()
