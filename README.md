@@ -46,12 +46,22 @@ Work description: Writing the Worklog README
 Press enter when you finish that work session, and you will be prompted to log
 in to another account. Press Control + C when you are finished. That's it!
 
+While entering an account name, press Tab to autocomplete; if there's more than
+one match, press Tab again to list the possibilities.
+
 ## Commands
 
 The base command is `work`, which enters a loop for logging in and out of
 accounts. There are several other modes available:
 
-- `work --report` shows recent work statistics and quits. 
+- `work report` (or `work r`) shows work statistics and quits. By default it
+shows daily balances for the past week, but this can be adjusted:
+  - Append an account name to restrict the report to that account, e.g.
+    `work report academic:code`.
+  - `-b/--begin` and `-e/--end` set the date range (hledger date syntax), e.g.
+    `work report -b 2026-01-01 -e 2026-02-01`.
+  - `--daily`, `--weekly`, `--monthly`, or `--yearly` change how balances are
+    grouped, e.g. `work report --monthly`.
 - `work --edit` opens the current worklog for editing. Sometimes I find I need to
 edit the worklog to add a work session or change times (for example, if I forgot
 to log out before going to bed). 
@@ -61,12 +71,17 @@ files in version control.
 
 ## Configuration
 
-Worklog relies on a simple configuration file which will be automatically
-created at `~/.worklog/worklog.config` by default. 
+Worklog follows the [XDG Base Directory](https://specifications.freedesktop.org/basedir-spec/latest/)
+convention. A configuration file is automatically created at
+`$XDG_CONFIG_HOME/worklog/config` (`~/.config/worklog/config` by default), and
+worklog data is stored at `$XDG_DATA_HOME/worklog/worklog.timeclock`
+(`~/.local/share/worklog/worklog.timeclock` by default). If you have an existing
+`~/.worklog` directory from an older version of Worklog, it will automatically be
+migrated to these locations the first time you run `work`.
 
 ```
 [WORKLOG]
-logfile = /Users/me/.worklog/worklog.timeclock
+logfile = /Users/me/.local/share/worklog/worklog.timeclock
 editor = vim
 ```
 

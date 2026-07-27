@@ -32,7 +32,19 @@ class HledgerCompleter():
                 self.matches = self.options[:]
 
         # return match indexed by state
-        try: 
+        try:
             return self.matches[state]
         except IndexError:
             return None
+
+    def install(self):
+        "Wires this completer up to readline: tab completes, double-tab lists options"
+        readline.set_completer(self.complete)
+        readline.set_completer_delims('\t\n`~!@#$%^&*()=+[{]}\\|;\'",<>/?')
+        readline.parse_and_bind('set editing-mode vi')
+        # macOS ships libedit, not GNU readline; "tab: complete" is GNU syntax
+        # and is silently ignored under libedit, so tab does nothing there.
+        if 'libedit' in (readline.__doc__ or ''):
+            readline.parse_and_bind('bind ^I rl_complete')
+        else:
+            readline.parse_and_bind('tab: complete')
