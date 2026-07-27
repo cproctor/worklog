@@ -9,36 +9,43 @@ not. The primary use is to track and analyze how time is spent.
 
 ## Installation
 
-Assuming you have a Python 3 environment installed, Worklog can be installed by
-running `pip install worklog-cli`, or `uv tool install worklog-cli` if you use
-[uv](https://docs.astral.sh/uv/). You will also need to install
-[hledger](https://hledger.org/). 
+Worklog can be easily installed using [pipx](https://pipx.pypa.io/latest/installation/):
+
+    pipx install worklog-cli
+
+or, if you use [uv](https://docs.astral.sh/uv/):
+
+    uv tool install worklog-cli
+
+You will also need to install [hledger](https://hledger.org/). 
 
 ## Usage
 
 If you are just getting started, make a list of the ways you spend time (or at
 least those you want to track). If you want to nest accounts, separate them with
-colons. For example, here are a few of my top-level accounts:
+colons. For example, here are a few of my accounts:
 
 ```
- academic:code          
- academic:conferences   
- academic:outreach      
- academic:overhead      
- academic:reading       
- academic:research      
- academic:service       
- personal:correspondence
- personal:overhead      
- personal:planning      
+ research:grants
+ research:projects
+ research:pubs
+ research:reading
+ research:lab
+ teaching:planning
+ service:advising
+ identity:website
+ identity:network
+ overhead:email
+ overhead:waste
+ overhead:admin
 ```
 
 Now run `work`. You will be asked to log in to an account, and then to enter a
 description of the work you are doing. (Accounts can be auto-completed using tab.)
 
 ```
-$ work
-Log in to account: academic:code
+% work
+Log in to account: research:reading
 Work description: Writing the Worklog README
 [Enter to log out]
 ```
@@ -57,7 +64,7 @@ accounts. There are several other modes available:
 - `work report` (or `work r`) shows work statistics and quits. By default it
 shows daily balances for the past week, but this can be adjusted:
   - Append an account name to restrict the report to that account, e.g.
-    `work report academic:code`.
+    `work report research:reading`.
   - `-b/--begin` and `-e/--end` set the date range (hledger date syntax), e.g.
     `work report -b 2026-01-01 -e 2026-02-01`.
   - `--daily`, `--weekly`, `--monthly`, or `--yearly` change how balances are
