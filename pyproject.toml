@@ -1,0 +1,30 @@
+[project]
+name = "worklog-cli"
+version = "0.0.5"
+description = "Worklog time-tracking utility"
+readme = "README.md"
+authors = [
+    { name = "Chris Proctor", email = "pypi.org@accounts.chrisproctor.net" }
+]
+requires-python = ">=3.6"
+dependencies = [
+    "arrow",
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: GNU Affero General Public License v3",
+    "Operating System :: OS Independent",
+]
+
+[project.urls]
+Homepage = "https://github.com/cproctor/worklog"
+
+[project.scripts]
+work = "worklog.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["worklog"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

@@ -10,7 +10,8 @@ not. The primary use is to track and analyze how time is spent.
 ## Installation
 
 Assuming you have a Python 3 environment installed, Worklog can be installed by
-running `pip install worklog-cli`. You will also need to install
+running `pip install worklog-cli`, or `uv tool install worklog-cli` if you use
+[uv](https://docs.astral.sh/uv/). You will also need to install
 [hledger](https://hledger.org/). 
 
 ## Usage
@@ -76,5 +77,17 @@ Worklog relies on [hledger](https://hledger.org/), a Haskell implementation of
 regards time as a resource just like money. One main design goal of this system
 is a [human-readable ledger format](https://hledger.org/timeclock.html) which
 can also be parsed by scripts. 
+
+## Development
+
+This project uses [uv](https://docs.astral.sh/uv/) for dependency management and
+packaging.
+
+```
+uv sync              # create a virtualenv and install dependencies
+uv run work           # run the CLI from source
+uv build              # build the sdist and wheel into dist/
+uv publish            # upload to PyPI
+```
 
 
