@@ -49,11 +49,14 @@ Work description: Writing the Worklog README
 [Enter to log out]
 ```
 
-Press enter when you finish that work session, and you will be prompted to log
-in to another account. Press Control + C when you are finished. That's it!
+Press `Enter` when you finish that work session, and you will be prompted to log
+in to another account. Press `Control+C` (or `Control+D`) when you are finished.
+That's it! If you quit while logged in to an account, including by closing the
+terminal window, Worklog logs you out first, so there are no open-ended work
+sessions.
 
-While entering an account name, press Tab to autocomplete; if there's more than
-one match, press Tab again to list the possibilities.
+While entering an account name, press `Tab` to autocomplete; if there's more than
+one match, press `Tab` again to list the possibilities.
 
 ## Commands
 
