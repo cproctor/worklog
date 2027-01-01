@@ -1,12 +1,9 @@
 import readline
-import csv
 import subprocess
-import os
 
 # Based on https://stackoverflow.com/questions/7821661/how-to-code-autocompletion-in-python
 
 class HledgerCompleter():
-    tempCSV = "temp.csv"
 
     def __init__(self, logfile):
         self.logfile = logfile
@@ -15,14 +12,16 @@ class HledgerCompleter():
     def load_options(self):
         "Queries hledger for the names of accounts"
         try:
-            subprocess.run(['hledger', 'bal', '-f', self.logfile, '-o', self.tempCSV])
-            with open(self.tempCSV) as csvfile:
-                self.options = [account for account, balance in csv.reader(csvfile) 
-                        if ':' in account] # Excludes top-level accounts
-            os.remove(self.tempCSV)
-        except FileNotFoundError:
+            result = subprocess.run(['hledger', 'accounts', '-f', str(self.logfile)],
+                                    capture_output=True, text=True)
+        except FileNotFoundError:  # hledger is not installed
             self.options = []
-        
+            return
+        if result.returncode != 0:
+            self.options = []
+            return
+        self.options = [account for account in result.stdout.splitlines()
+                        if ':' in account]  # Excludes top-level accounts
 
     def complete(self, text, state):
         if state == 0:  # on first trigger, build possible matches

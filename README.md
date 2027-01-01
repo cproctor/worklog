@@ -9,15 +9,14 @@ not. The primary use is to track and analyze how time is spent.
 
 ## Installation
 
-Worklog can be easily installed using [pipx](https://pipx.pypa.io/latest/installation/):
-
-    pipx install worklog-cli
-
-or, if you use [uv](https://docs.astral.sh/uv/):
+Install Worklog with [uv](https://docs.astral.sh/uv/):
 
     uv tool install worklog-cli
 
-You will also need to install [hledger](https://hledger.org/). 
+Worklog also needs [hledger](https://hledger.org/) installed and on your `PATH`;
+it is used for reports and for autocompleting account names. On macOS, you can
+install it with `brew install hledger`; see hledger's
+[installation instructions](https://hledger.org/install.html) for other platforms.
 
 ## Usage
 
@@ -26,22 +25,22 @@ least those you want to track). If you want to nest accounts, separate them with
 colons. For example, here are a few of my accounts:
 
 ```
- research:grants
- research:projects
- research:pubs
- research:reading
- research:lab
- teaching:planning
- service:advising
- identity:website
- identity:network
- overhead:email
- overhead:waste
- overhead:admin
+research:grants
+research:projects
+research:pubs
+research:reading
+research:lab
+teaching:planning
+service:advising
+identity:website
+identity:network
+overhead:email
+overhead:waste
+overhead:admin
 ```
 
 Now run `work`. You will be asked to log in to an account, and then to enter a
-description of the work you are doing. (Accounts can be auto-completed using tab.)
+description of the work you are doing.
 
 ```
 % work
@@ -69,13 +68,25 @@ shows daily balances for the past week, but this can be adjusted:
     `work report -b 2026-01-01 -e 2026-02-01`.
   - `--daily`, `--weekly`, `--monthly`, or `--yearly` change how balances are
     grouped, e.g. `work report --monthly`.
+  - `-t/--tree` shows accounts as a tree, with subtotals for parent accounts.
+  - `-d/--depth N` limits the report to N levels of accounts, e.g.
+    `work report -t -d 1` for totals by top-level account.
+  - `-H/--historical` includes work before the begin date when accumulating
+    balances.
+  - `-E/--empty` includes accounts with no time in the report period.
 - `work edit` (or `work e`) opens the current worklog for editing. Sometimes I find I need to
 edit the worklog to add a work session or change times (for example, if I forgot
 to log out before going to bed). 
-- `work archive FILENAME` (or `work a FILENAME`) archives the current worklog at
-the given filename and starts a new worklog. If you plan to log your work over
-time, I suggest you keep your log
-files in version control. 
+- `work archive FILENAME` (or `work a FILENAME`) saves a copy of the current
+worklog at the given filename, leaving the current worklog unchanged. Add
+`--clear` to also empty the current worklog and start fresh. Worklog won't
+overwrite an existing file, and won't clear a worklog with an open session
+(logged in but not yet logged out). If you plan to log your work over time, I
+suggest you keep your log files in version control.
+
+All commands accept `-c/--config FILE` to use a different configuration file.
+Put `-v/--verbose` before the command (e.g. `work -v archive FILENAME`) to have
+Worklog describe what it is doing.
 
 ## Configuration
 
@@ -85,13 +96,18 @@ convention. A configuration file is automatically created at
 worklog data is stored at `$XDG_DATA_HOME/worklog/worklog.timeclock`
 (`~/.local/share/worklog/worklog.timeclock` by default). If you have an existing
 `~/.worklog` directory from an older version of Worklog, it will automatically be
-migrated to these locations the first time you run `work`.
+migrated to these locations the first time you run `work`. Relative values of
+`XDG_CONFIG_HOME` and `XDG_DATA_HOME` are ignored, as the specification requires.
 
 ```
 [WORKLOG]
-logfile = /Users/me/.local/share/worklog/worklog.timeclock
+logfile = ~/.local/share/worklog/worklog.timeclock
 editor = vim
 ```
+
+Paths may begin with `~`. The `editor` setting is optional; if it is not set,
+`work edit` uses `$VISUAL`, then `$EDITOR`, then `vim`. The editor may include
+arguments, e.g. `editor = code --wait`.
 
 ## Formats
 

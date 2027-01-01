@@ -1,13 +1,13 @@
 [project]
 name = "worklog-cli"
-version = "2.1.0"
+version = "2.2.0"
 description = "A personal time-tracking system"
 authors = [
     { name = "Chris Proctor", email = "chris@chrisproctor.net" }
 ]
 license = "MIT"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     "arrow",
 ]

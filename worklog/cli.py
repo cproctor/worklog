@@ -4,7 +4,9 @@ from pathlib import Path
 import readline
 from worklog.hledger_completer import HledgerCompleter
 from worklog import paths
+import shlex
 import subprocess
+import sys
 from arrow import Arrow
 from worklog.timeclock import Timeclock
 from shutil import copyfile
@@ -49,6 +51,8 @@ def build_parser():
         "archive", aliases=["a"], help="archive the current worklog and start a new one")
     add_config_option(archive_parser)
     archive_parser.add_argument("filename", help="path to save the archived worklog at")
+    archive_parser.add_argument(
+        "--clear", help="after archiving, clear the current worklog to start fresh", action="store_true")
 
     report_parser = subparsers.add_parser(
         "report", aliases=["r"], help="show a work report (uses hledger)")
@@ -78,37 +82,54 @@ def build_parser():
     return parser
 
 
+def has_open_session(logpath):
+    "True if the last entry in the worklog is a clock-in with no matching clock-out"
+    lines = [line for line in logpath.read_text().splitlines() if line.strip()]
+    return bool(lines) and lines[-1].startswith(Timeclock.IN + ' ')
+
+
+def archive(logpath, filename, clear=False, verbose=False):
+    dest = paths.expand(filename)
+    if dest.exists():
+        sys.exit("work: {} already exists; not overwriting it".format(dest))
+    if clear and has_open_session(logpath):
+        sys.exit("work: the worklog has an open session (logged in with no log out); "
+                 "log out or edit the worklog before clearing it")
+    copyfile(logpath, dest)
+    if verbose:
+        print("Archived {} as {}".format(logpath, dest))
+    if clear:
+        logpath.write_text('')
+        if verbose:
+            print("Cleared {}".format(logpath))
+
+
 def main():
     parser = build_parser()
     opts = parser.parse_args()
 
-    configpath = Path(opts.config) if opts.config else paths.default_config_path()
+    configpath = paths.expand(opts.config) if opts.config else paths.default_config_path()
     if opts.config is None:
         paths.migrate_legacy_config(configpath, verbose=opts.verbose)
 
     config = ConfigParser()
-    config_defaults = {
-        'WORKLOG': {
-            'logfile': str(paths.default_logfile_path()),
-            'editor': 'vim'
-        }
-    }
-
     if configpath.exists():
         if opts.verbose:
             print("Reading config file at {}".format(configpath))
         config.read(configpath)
     else:
-        if opts.verbose:
-            print("Created config file at {}".format(configpath))
-        config.read_dict(config_defaults)
+        # Only the logfile is written out; the editor defaults to $VISUAL/$EDITOR at runtime
+        config.read_dict({'WORKLOG': {'logfile': str(paths.default_logfile_path())}})
         configpath.parent.mkdir(parents=True, exist_ok=True)
         with configpath.open('w') as cf:
             config.write(cf)
+        if opts.verbose:
+            print("Created config file at {}".format(configpath))
 
-    paths.migrate_legacy_logfile(config, configpath, verbose=opts.verbose)
+    logpath = paths.expand(config.get('WORKLOG', 'logfile', fallback=str(paths.default_logfile_path())))
+    logpath = paths.migrate_legacy_logfile(config, configpath, logpath, verbose=opts.verbose)
+    editor = config.get('WORKLOG', 'editor', fallback=None) or paths.default_editor()
 
-    logpath = Path(config['WORKLOG']['logfile'])
     if not logpath.exists():
         if opts.verbose:
             print("Creating worklog file at {}".format(logpath))
@@ -116,18 +137,16 @@ def main():
         logpath.touch()
 
     if opts.command in ("archive", "a"):
-        copyfile(config['WORKLOG']['logfile'], opts.filename)
-        if opts.verbose:
-            print("Archived {} as {}".format(config['WORKLOG']['logfile'], opts.filename))
+        archive(logpath, opts.filename, clear=opts.clear, verbose=opts.verbose)
     if opts.command in ("edit", "e"):
-        subprocess.run("{} {}".format(config['WORKLOG']['editor'], config['WORKLOG']['logfile']), shell=True)
+        subprocess.run(shlex.split(editor) + [str(logpath)])
     if opts.command in ("report", "r"):
         report(logpath, account=opts.account, begin=opts.begin, end=opts.end, interval=opts.interval,
                tree=opts.tree, historical=opts.historical, empty=opts.empty, depth=opts.depth)
     if not opts.command:
-        completer = HledgerCompleter(config['WORKLOG']['logfile'])
+        completer = HledgerCompleter(logpath)
         completer.install()
-        tc = Timeclock(config['WORKLOG']['logfile'])
+        tc = Timeclock(logpath)
         tc.on_log_out(lambda: report(logpath))
         tc.console()
         print("\n")
